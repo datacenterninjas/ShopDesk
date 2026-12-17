@@ -1,0 +1,101 @@
+<UserControl x:Class="ShopDesk.Views.BookView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <UniformGrid Columns="3" Margin="0,0,0,12">
+        <Button x:Name="TodayCard" Style="{StaticResource Btn}" Margin="0,0,12,0" Padding="18,14" HorizontalContentAlignment="Left" Click="Period_Click" Tag="day">
+          <StackPanel>
+            <TextBlock Text="ഇന്ന്" FontSize="17" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="TodayAmount" Text="₹0" FontSize="38" FontWeight="SemiBold"/>
+            <TextBlock x:Name="TodayCompare" FontSize="14" Foreground="{StaticResource Muted}"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="WeekCard" Style="{StaticResource Btn}" Margin="0,0,12,0" Padding="18,14" HorizontalContentAlignment="Left" Click="Period_Click" Tag="week">
+          <StackPanel>
+            <TextBlock Text="ഈ ആഴ്ച" FontSize="17" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="WeekAmount" Text="₹0" FontSize="38" FontWeight="SemiBold"/>
+            <TextBlock x:Name="WeekCompare" FontSize="14" Foreground="{StaticResource Muted}"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="MonthCard" Style="{StaticResource Btn}" Padding="18,14" HorizontalContentAlignment="Left" Click="Period_Click" Tag="month">
+          <StackPanel>
+            <TextBlock Text="ഈ മാസം" FontSize="17" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="MonthAmount" Text="₹0" FontSize="38" FontWeight="SemiBold"/>
+            <TextBlock x:Name="MonthCompare" FontSize="14" Foreground="{StaticResource Muted}"/>
+          </StackPanel>
+        </Button>
+      </UniformGrid>
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,10">
+            <WrapPanel DockPanel.Dock="Right">
+              <RadioButton x:Name="Chart7" Style="{StaticResource Choice}" GroupName="chart" IsChecked="True" Content="7 ദിവസം" Checked="Chart_Changed"/>
+              <RadioButton x:Name="ChartMonth" Style="{StaticResource Choice}" GroupName="chart" Content="ഈ മാസം" Checked="Chart_Changed"/>
+            </WrapPanel>
+            <TextBlock Style="{StaticResource H2}" Text="ദിവസം തോറും" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Grid x:Name="ChartGrid" Height="190"/>
+        </StackPanel>
+      </Border>
+
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="400"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,12,0" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Style="{StaticResource H2}" Text="ഇന്നത്തെ ജോലികൾ"/>
+            <TextBlock Style="{StaticResource Small}" Margin="0,2,0,10" Text="തെറ്റായി ചേർത്തത് 'നീക്കം ചെയ്യുക' ഉപയോഗിച്ച് മാറ്റാം. കാരണം രേഖപ്പെടുത്തും."/>
+            <StackPanel x:Name="EntriesPanel"/>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="1">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock x:Name="BreakdownTitle" Style="{StaticResource H2}" Text="ഇന്ന് — തരം തിരിച്ച്"/>
+              <StackPanel x:Name="BreakdownPanel" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource H2}" Text="മറ്റു ജോലികൾ ചേർക്കുക"/>
+              <TextBlock Style="{StaticResource Small}" Margin="0,2,0,10" Text="ആപ്പിന് പുറത്ത് ചെയ്ത ജോലികൾ (ലാമിനേഷൻ, ഓൺലൈൻ സേവനം, പ്രിന്ററിലെ ബട്ടൺ ഉപയോഗിച്ച് എടുത്ത കോപ്പി…)"/>
+              <WrapPanel x:Name="QuickPanel"/>
+              <Button Style="{StaticResource Btn}" Margin="0,6,0,0" HorizontalAlignment="Left" Content="മറ്റ് തുക ചേർക്കുക" Click="Other_Click"/>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource H2}" Text="കട അടയ്ക്കുമ്പോൾ"/>
+              <TextBlock Style="{StaticResource Small}" Margin="0,2,0,10" Text="കയ്യിലുള്ള പണവും UPI വഴി കിട്ടിയതും നൽകുക. ഇന്നത്തെ കണക്കുമായി ഒത്തുനോക്കും."/>
+              <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="കണക്ക് പ്രകാരം" FontSize="16" Width="150" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ExpectedText" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="കയ്യിലുള്ള പണം" FontSize="16" Width="150" VerticalAlignment="Center"/>
+                <TextBox x:Name="CashBox" Style="{StaticResource Field}" TextChanged="Closing_Changed"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="UPI വഴി കിട്ടിയത്" FontSize="16" Width="150" VerticalAlignment="Center"/>
+                <TextBox x:Name="UpiBox" Style="{StaticResource Field}" TextChanged="Closing_Changed"/>
+              </DockPanel>
+              <Border x:Name="DiffBox" CornerRadius="8" Padding="12" Margin="0,4,0,8" Visibility="Collapsed">
+                <TextBlock x:Name="DiffText" FontSize="17"/>
+              </Border>
+              <Button Style="{StaticResource PrimaryBtn}" MinHeight="50" FontSize="18" Content="ഇന്നത്തെ കണക്ക് സേവ് ചെയ്യുക" Click="SaveClosing_Click"/>
+              <TextBlock x:Name="ClosingSaved" Style="{StaticResource Small}" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

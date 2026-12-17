@@ -1,0 +1,157 @@
+<UserControl x:Class="ShopDesk.Views.PrintView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="350"/>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="340"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- File list -->
+    <DockPanel Grid.Column="0" Margin="0,0,14,0">
+      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <RadioButton x:Name="TabToday" Style="{StaticResource Choice}" GroupName="tab" IsChecked="True" Checked="Tab_Checked" Content="ഇന്നത്തെ ഫയലുകൾ"/>
+        <RadioButton x:Name="TabEarlier" Style="{StaticResource Choice}" GroupName="tab" Checked="Tab_Checked" Content="പഴയ ഫയലുകൾ"/>
+      </WrapPanel>
+      <TextBlock x:Name="ListHint" DockPanel.Dock="Top" Style="{StaticResource Small}" Margin="2,0,0,10"
+                 Text="വാട്സാപ്പിൽ നിന്നോ ഇമെയിലിൽ നിന്നോ ഡൗൺലോഡ് ചെയ്യുന്ന ഫയലുകൾ ഇവിടെ തനിയെ വരും."/>
+      <Grid>
+        <ListBox x:Name="List" Style="{StaticResource FileList}" SelectionChanged="List_SelectionChanged"
+                 PreviewMouseLeftButtonDown="List_MouseDown" PreviewMouseMove="List_MouseMove">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="58"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="54" Height="70" Background="#F1EFEA" CornerRadius="4" VerticalAlignment="Top">
+                  <Grid>
+                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#9A988F"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Image Source="{Binding Thumb}" Stretch="Uniform" Margin="2"/>
+                  </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                  <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Meta}" FontSize="13" Foreground="#6B6A66" Margin="0,2,0,0"/>
+                  <Border Background="{Binding ChipBg}" CornerRadius="6" Padding="8,2" HorizontalAlignment="Left" Margin="0,6,0,0">
+                    <TextBlock Text="{Binding Chip}" Foreground="{Binding ChipFg}" FontSize="13"/>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="EmptyText" Visibility="Collapsed" FontSize="17" Foreground="{StaticResource Muted}"
+                   TextAlignment="Center" VerticalAlignment="Center" Margin="20"/>
+      </Grid>
+    </DockPanel>
+
+    <!-- Preview -->
+    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="OpenBtn" Style="{StaticResource LinkBtn}" Content="ഫയൽ തുറക്കുക" Click="Open_Click" IsEnabled="False"/>
+              <Button x:Name="FolderBtn" Style="{StaticResource LinkBtn}" Content="ഫോൾഡർ" Click="Folder_Click" IsEnabled="False"/>
+              <Button x:Name="UploadBtn" Style="{StaticResource LinkBtn}" Content="അപ്‌ലോഡ് സൈസ്" Click="Upload_Click" IsEnabled="False"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock x:Name="DocTitle" Style="{StaticResource H2}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക"/>
+              <TextBlock x:Name="DocMeta" Style="{StaticResource Small}"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Grid>
+          <ScrollViewer x:Name="PreviewScroll" VerticalScrollBarVisibility="Auto" Background="#ECEAE4">
+            <StackPanel x:Name="PagesPanel" Margin="24"/>
+          </ScrollViewer>
+          <StackPanel x:Name="PreviewMsg" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520" Margin="20">
+            <TextBlock x:Name="PreviewMsgText" FontSize="19" TextAlignment="Center" Foreground="{StaticResource Muted}"
+                       Text="ഇടതുവശത്തെ ലിസ്റ്റിൽ നിന്ന് ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക."/>
+            <Button x:Name="PasswordBtn" Style="{StaticResource Btn}" Content="പാസ്‌വേഡ് നൽകുക" Visibility="Collapsed"
+                    Margin="0,16,0,0" HorizontalAlignment="Center" Click="Password_Click"/>
+          </StackPanel>
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <!-- Options -->
+    <ScrollViewer Grid.Column="2" Margin="14,0,0,0" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="കോപ്പി" FontSize="16" Foreground="{StaticResource Muted}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,14">
+              <Button Style="{StaticResource StepBtn}" Content="−" Click="Minus_Click"/>
+              <TextBlock x:Name="CopiesText" Text="1" FontSize="32" FontWeight="SemiBold" Width="72" TextAlignment="Center" VerticalAlignment="Center"/>
+              <Button Style="{StaticResource StepBtn}" Content="+" Click="Plus_Click"/>
+            </StackPanel>
+
+            <TextBlock Text="നിറം" FontSize="16" Foreground="{StaticResource Muted}"/>
+            <WrapPanel Margin="0,6,0,8">
+              <RadioButton x:Name="Bw" Style="{StaticResource Choice}" GroupName="color" IsChecked="True" Content="ബ്ലാക്ക് ആൻഡ് വൈറ്റ്" Checked="Option_Changed"/>
+              <RadioButton x:Name="Col" Style="{StaticResource Choice}" GroupName="color" Content="കളർ" Checked="Option_Changed"/>
+            </WrapPanel>
+
+            <StackPanel x:Name="PagesBox">
+              <TextBlock Text="പേജുകൾ" FontSize="16" Foreground="{StaticResource Muted}"/>
+              <WrapPanel Margin="0,6,0,2">
+                <RadioButton x:Name="AllPages" Style="{StaticResource Choice}" GroupName="pages" IsChecked="True" Content="എല്ലാ പേജും" Checked="Option_Changed"/>
+                <RadioButton x:Name="SomePages" Style="{StaticResource Choice}" GroupName="pages" Content="ചില പേജുകൾ" Checked="Option_Changed"/>
+              </WrapPanel>
+              <TextBox x:Name="PageRange" Style="{StaticResource Field}" Visibility="Collapsed" TextChanged="Range_Changed"/>
+              <TextBlock x:Name="RangeHint" Style="{StaticResource Small}" Visibility="Collapsed" Margin="0,4,0,8" Text="ഉദാഹരണം: 1-3, 5"/>
+            </StackPanel>
+
+            <StackPanel x:Name="SidesBox">
+              <TextBlock Text="വശം" FontSize="16" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+              <WrapPanel Margin="0,6,0,0">
+                <RadioButton x:Name="OneSide" Style="{StaticResource Choice}" GroupName="sides" IsChecked="True" Content="ഒരു വശം" Checked="Option_Changed"/>
+                <RadioButton x:Name="TwoSides" Style="{StaticResource Choice}" GroupName="sides" Content="ഇരുവശവും" Checked="Option_Changed"/>
+              </WrapPanel>
+            </StackPanel>
+
+            <StackPanel x:Name="SizeBox" Visibility="Collapsed">
+              <TextBlock Text="വലിപ്പം" FontSize="16" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+              <WrapPanel Margin="0,6,0,0">
+                <RadioButton x:Name="SizeFull" Style="{StaticResource Choice}" GroupName="size" IsChecked="True" Content="മുഴുവൻ പേജ്" Checked="Option_Changed"/>
+                <RadioButton x:Name="SizeHalf" Style="{StaticResource Choice}" GroupName="size" Content="പകുതി പേജ്" Checked="Option_Changed"/>
+                <RadioButton x:Name="SizeCard" Style="{StaticResource Choice}" GroupName="size" Content="കാർഡ് സൈസ്" Checked="Option_Changed"/>
+              </WrapPanel>
+              <TextBlock Text="ഇതേ പേജിൽ രണ്ടാമത്തെ ചിത്രം" FontSize="16" Foreground="{StaticResource Muted}" Margin="0,10,0,6"/>
+              <ComboBox x:Name="SecondImage" FontSize="15" MinHeight="40" SelectionChanged="Second_Changed"/>
+              <TextBlock Style="{StaticResource Small}" Margin="0,4,0,0" Text="ഉദാ: ആധാർ മുൻവശവും പിൻവശവും ഒരു പേജിൽ"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource LinkBtn}" Content="തുക മാറ്റുക" Click="ChangePrice_Click"/>
+              <TextBlock Text="ആകെ" FontSize="16" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock x:Name="PriceText" Text="₹0" FontSize="36" FontWeight="SemiBold"/>
+            <TextBlock x:Name="PriceCalc" Style="{StaticResource Small}"/>
+            <Button x:Name="PrintBtn" Style="{StaticResource PrimaryBtn}" Margin="0,14,0,0" Click="Print_Click" IsEnabled="False">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE749;" FontSize="22" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="White"/>
+                <TextBlock Text="പ്രിന്റ് ചെയ്യുക" Foreground="White" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="CancelBtn" Style="{StaticResource Btn}" Margin="0,10,0,0" Content="പ്രിന്റ് റദ്ദാക്കുക" Visibility="Collapsed" Click="Cancel_Click"/>
+            <Button x:Name="MarkBtn" Style="{StaticResource Btn}" Margin="0,10,0,0" Visibility="Collapsed" Click="Mark_Click"
+                    Content="പ്രിന്റ് ചെയ്തതായി രേഖപ്പെടുത്തുക"/>
+            <Border x:Name="StatusBox" CornerRadius="8" Padding="12" Margin="0,12,0,0" Visibility="Collapsed">
+              <TextBlock x:Name="StatusText" FontSize="16"/>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
