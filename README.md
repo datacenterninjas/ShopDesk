@@ -2,7 +2,7 @@
 
 A Windows app for a small print and photocopy shop, built for an Epson L3250 on a Windows 10 laptop. The screens are in Malayalam.
 
-- **Print**: customer files downloaded from WhatsApp Web or email appear in an inbox with a preview. Print copies, black-and-white or colour, page ranges, guided two-sided printing, card-size and two-on-one-page photo layouts. Printed / not printed status; old files are archived and auto-deleted.
+- **Print**: customer files (PDF, photos, Word, Excel, PowerPoint; Office files are converted through MS Office) downloaded from WhatsApp Web or email appear in an inbox with a preview. Print copies, black-and-white or colour, page ranges, guided two-sided printing, card-size and two-on-one-page photo layouts. Printed / not printed status; old files are archived and auto-deleted.
 - **Xerox**: copy through the scanner, including an ID card mode (both sides on one A4 at actual size).
 - **Scan**: multi-page PDF or JPG, and copies shrunk to upload sizes (e.g. under 50 KB).
 - **Day book**: every job is priced from a PIN-protected rate card; totals for today, this week and this month; closing-time cash and UPI check; optional copy to a Google Sheet.

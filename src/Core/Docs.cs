@@ -4,7 +4,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Data.Pdf;
 using Windows.Storage;
@@ -108,9 +110,36 @@ namespace ShopDesk.Core
         public void Dispose() { Picture?.Dispose(); Picture = null; }
     }
 
-    /// <summary>Word, Excel and similar files are converted to PDF with LibreOffice, if it is installed.</summary>
+    /// <summary>
+    /// Word, Excel and PowerPoint files are converted to PDF so they can be previewed, priced and printed
+    /// like any other file. Uses MS Office if it is installed (macros switched off), otherwise LibreOffice.
+    /// </summary>
     public static class Office
     {
+        private static readonly SemaphoreSlim Gate = new SemaphoreSlim(1, 1);
+        private static readonly HashSet<string> WordTypes = new HashSet<string> { ".doc", ".docx", ".rtf", ".txt", ".odt" };
+        private static readonly HashSet<string> ExcelTypes = new HashSet<string> { ".xls", ".xlsx", ".ods" };
+        private static readonly HashSet<string> PowerPointTypes = new HashSet<string> { ".ppt", ".pptx" };
+
+        private const string NoConverter =
+            "ഈ ഫയൽ കാണിക്കാൻ MS Office (Word/Excel) വേണം. 'ഫയൽ തുറക്കുക' അമർത്തി അവിടെനിന്ന് പ്രിന്റ് ചെയ്യുക, എന്നിട്ട് 'പ്രിന്റ് ചെയ്തതായി രേഖപ്പെടുത്തുക' അമർത്തുക.";
+        private const string OfficeFailed =
+            "MS Office ഉപയോഗിച്ച് ഫയൽ തുറക്കാൻ കഴിഞ്ഞില്ല. ഈ അക്കൗണ്ടിൽ ഒരിക്കൽ Word, Excel എന്നിവ തുറന്ന് ആദ്യത്തെ സന്ദേശങ്ങൾ (ലൈസൻസ്/സൈൻ-ഇൻ) പൂർത്തിയാക്കുക. " +
+            "ഇപ്പോൾ 'ഫയൽ തുറക്കുക' അമർത്തി അവിടെനിന്ന് പ്രിന്റ് ചെയ്ത്, 'പ്രിന്റ് ചെയ്തതായി രേഖപ്പെടുത്തുക' അമർത്തുക.";
+
+        private static string ProgIdFor(string ext) =>
+            WordTypes.Contains(ext) ? "Word.Application" :
+            ExcelTypes.Contains(ext) ? "Excel.Application" :
+            PowerPointTypes.Contains(ext) ? "PowerPoint.Application" : null;
+
+        /// <summary>True if MS Office has the program for this kind of file.</summary>
+        public static bool MsOfficeFor(string ext)
+        {
+            var id = ProgIdFor(ext);
+            try { return id != null && Type.GetTypeFromProgID(id) != null; }
+            catch { return false; }
+        }
+
         public static string Soffice()
         {
             foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
@@ -125,30 +154,134 @@ namespace ShopDesk.Core
 
         public static async Task<string> ConvertAsync(string path)
         {
-            var exe = Soffice() ?? throw new CannotPreviewException(
-                "Word/Excel ഫയൽ കാണിക്കാൻ LibreOffice വേണം. 'ഫയൽ തുറക്കുക' അമർത്തി അവിടെനിന്ന് പ്രിന്റ് ചെയ്യുക.");
             var fi = new FileInfo(path);
+            var ext = fi.Extension.ToLowerInvariant();
             var key = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(
                 Encoding.UTF8.GetBytes(path + "|" + fi.Length + "|" + fi.LastWriteTimeUtc.Ticks))).Substring(0, 16);
             var outDir = Path.Combine(Paths.Temp, "conv", key);
             var pdf = Path.Combine(outDir, "src.pdf");
             if (File.Exists(pdf)) return pdf;
-            Directory.CreateDirectory(outDir);
-            var src = Path.Combine(outDir, "src" + fi.Extension.ToLowerInvariant());
-            File.Copy(path, src, true);
+
+            await Gate.WaitAsync();
+            try
+            {
+                if (File.Exists(pdf)) return pdf; // converted while we waited
+                Directory.CreateDirectory(outDir);
+                var src = Path.Combine(outDir, "src" + ext);
+                File.Copy(path, src, true);
+
+                bool msTried = false;
+                if (MsOfficeFor(ext))
+                {
+                    msTried = true;
+                    try
+                    {
+                        await Task.Run(() => MsConvert(ext, src, pdf));
+                        if (File.Exists(pdf)) { Log.Info($"Converted with MS Office: {fi.Name}"); return pdf; }
+                    }
+                    catch (Exception ex) { Log.Error("MS Office convert " + fi.Name, ex); }
+                }
+                if (Soffice() != null)
+                {
+                    await LibreConvert(src, outDir);
+                    if (File.Exists(pdf)) { Log.Info($"Converted with LibreOffice: {fi.Name}"); return pdf; }
+                }
+                throw new CannotPreviewException(msTried ? OfficeFailed : NoConverter);
+            }
+            finally { Gate.Release(); }
+        }
+
+        /// <summary>
+        /// Drives Word, Excel or PowerPoint invisibly on its own STA thread. If Office hangs (for example on a
+        /// hidden activation or sign-in window), the copy we started is closed after a time limit.
+        /// </summary>
+        private static void MsConvert(string ext, string src, string pdf)
+        {
+            var progId = ProgIdFor(ext);
+            var procName = progId.StartsWith("Word") ? "WINWORD" : progId.StartsWith("Excel") ? "EXCEL" : "POWERPNT";
+            var before = new HashSet<int>(Process.GetProcessesByName(procName).Select(p => p.Id));
+            Exception error = null;
+
+            var t = new Thread(() =>
+            {
+                dynamic app = null;
+                try
+                {
+                    app = Activator.CreateInstance(Type.GetTypeFromProgID(progId, true));
+                    if (procName == "WINWORD")
+                    {
+                        app.Visible = false;
+                        app.DisplayAlerts = 0;          // wdAlertsNone
+                        app.AutomationSecurity = 3;     // msoAutomationSecurityForceDisable: never run customers' macros
+                        // A dummy password stops Word from popping up a password box for protected files.
+                        dynamic doc = app.Documents.Open(FileName: src, ConfirmConversions: false, ReadOnly: true,
+                            AddToRecentFiles: false, PasswordDocument: "\u0001", Visible: false, NoEncodingDialog: true);
+                        try { doc.ExportAsFixedFormat(OutputFileName: pdf, ExportFormat: 17, OpenAfterExport: false); } // wdExportFormatPDF
+                        finally { doc.Close(SaveChanges: 0); }
+                    }
+                    else if (procName == "EXCEL")
+                    {
+                        app.Visible = false;
+                        app.DisplayAlerts = false;
+                        app.ScreenUpdating = false;
+                        app.EnableEvents = false;
+                        app.AskToUpdateLinks = false;
+                        app.AutomationSecurity = 3;
+                        dynamic wb = app.Workbooks.Open(Filename: src, UpdateLinks: 0, ReadOnly: true, Password: "\u0001",
+                            IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false);
+                        try { wb.ExportAsFixedFormat(Type: 0, Filename: pdf, OpenAfterPublish: false); } // xlTypePDF
+                        finally { wb.Close(SaveChanges: false); }
+                    }
+                    else
+                    {
+                        app.DisplayAlerts = 1;          // ppAlertsNone
+                        app.AutomationSecurity = 3;
+                        dynamic pres = app.Presentations.Open(FileName: src, ReadOnly: -1, Untitled: 0, WithWindow: 0);
+                        try { pres.SaveAs(pdf, 32); }   // ppSaveAsPDF
+                        finally { pres.Close(); }
+                    }
+                }
+                catch (Exception ex) { error = ex; }
+                finally
+                {
+                    if (app != null)
+                    {
+                        // PowerPoint shares one window per account: don't close it if someone already had it open.
+                        bool shared = procName == "POWERPNT" && before.Count > 0;
+                        try
+                        {
+                            if (procName == "WINWORD") app.Quit(SaveChanges: 0);
+                            else if (!shared) app.Quit();
+                        }
+                        catch { }
+                        try { Marshal.FinalReleaseComObject(app); } catch { }
+                    }
+                }
+            });
+            t.SetApartmentState(ApartmentState.STA);
+            t.IsBackground = true;
+            t.Start();
+            if (!t.Join(TimeSpan.FromSeconds(150)))
+            {
+                var session = Process.GetCurrentProcess().SessionId;
+                foreach (var p in Process.GetProcessesByName(procName))
+                    if (!before.Contains(p.Id) && p.SessionId == session) { try { p.Kill(); } catch { } }
+                throw new TimeoutException("MS Office did not respond (it may be waiting for activation or sign-in).");
+            }
+            if (error != null) throw error;
+        }
+
+        private static async Task LibreConvert(string src, string outDir)
+        {
             var profile = new Uri(Path.Combine(Paths.Temp, "lo-profile") + Path.DirectorySeparatorChar).AbsoluteUri;
-            var psi = new ProcessStartInfo(exe)
+            var psi = new ProcessStartInfo(Soffice())
             {
                 Arguments = $"-env:UserInstallation={profile} --headless --norestore --nologo --convert-to pdf --outdir \"{outDir}\" \"{src}\"",
                 CreateNoWindow = true,
                 UseShellExecute = false
             };
-            using (var p = Process.Start(psi))
-            {
-                await Task.Run(() => { if (!p.WaitForExit(180000)) try { p.Kill(); } catch { } });
-            }
-            if (!File.Exists(pdf)) throw new CannotPreviewException("ഫയൽ PDF ആക്കാൻ കഴിഞ്ഞില്ല. 'ഫയൽ തുറക്കുക' ഉപയോഗിക്കുക.");
-            return pdf;
+            using var p = Process.Start(psi);
+            await Task.Run(() => { if (!p.WaitForExit(180000)) try { p.Kill(); } catch { } });
         }
     }
 

@@ -1,4 +1,4 @@
-ShopDesk 1.0  -  print shop app for the Epson L3250 shop laptop
+ShopDesk 1.1  -  print shop app for the Epson L3250 shop laptop
 ================================================================
 
 WHAT'S IN THIS FOLDER
@@ -26,7 +26,12 @@ INSTALL (on the shop laptop, signed in as vipin)
      "L3250 Colour" entries from it).
    - "Epson Scan 2" is installed, for Scan and Xerox. The installer
      tells you if it can't find the scanner.
-   - Optional: LibreOffice, so Word and Excel files show in the app.
+   - MS Office (Word, Excel) is installed AND has been opened once on
+     each account (vipin and kannanstores), with any licence, sign-in or
+     "first things first" screens finished. ShopDesk uses Office in the
+     background to show and print Word, Excel and PowerPoint files; a
+     half-finished first-run screen makes it hang and give up after
+     2.5 minutes. (LibreOffice also works, as a fallback.)
 
 
 FIRST-DAY CHECKLIST (10 minutes)
@@ -38,6 +43,8 @@ FIRST-DAY CHECKLIST (10 minutes)
       kannanstores account, download it. It should appear in Print
       within a few seconds with a chime.
   [ ] Print it once in black and white, once in colour.
+  [ ] Do the same with a Word file and an Excel file. The first one
+      takes 10-20 seconds while Office starts in the background.
   [ ] Settings > "Two-sided test print". Follow the steps. If 2 and 4
       come out swapped, tick "reverse back pages" and save.
   [ ] Xerox one page, then try the ID card mode with an Aadhaar card.
@@ -58,6 +65,11 @@ HOW IT WORKS
              copies don't pile up.
   Data       C:\ProgramData\ShopDesk  (shopdesk.db = day book, settings;
              Archive\, Scans\, Logs\). Shared by both accounts.
+  Office     Word, Excel and PowerPoint files are turned into PDF by MS
+             Office in the background (macros are switched off, the
+             original file is never changed), then shown and printed
+             like any PDF. If Office can't, the app says so and you can
+             use "Open file" + "Mark as printed".
   Printing   Straight to the printer, no Windows print dialog. "Printed"
              means Windows handed the job to the printer; printer
              problems (paper, jam, offline) show while waiting.

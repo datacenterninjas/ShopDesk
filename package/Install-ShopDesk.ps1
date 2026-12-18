@@ -17,7 +17,7 @@
       "L3250 B-W" (greyscale) and "L3250 Colour"
     - Adds ShopDesk to the Start menu, the desktop and startup for
       every account
-    - Checks the scanner driver and LibreOffice
+    - Checks the scanner driver and MS Office
 
   To update: run this again with the new version. Data is kept.
   To remove: add -Uninstall at the end. Data is kept.
@@ -122,7 +122,7 @@ try {
 }
 
 # 5. Checks --------------------------------------------------------------------
-Say '[5/5] Checking scanner and LibreOffice...'
+Say '[5/5] Checking scanner and MS Office...'
 try {
     $wia = New-Object -ComObject WIA.DeviceManager
     $scanners = @($wia.DeviceInfos | Where-Object { $_.Type -eq 1 })
@@ -133,9 +133,18 @@ try {
     else { Say '      No scanner found. Install "Epson Scan 2" for the L3250 from epson.co.in, with the printer on and plugged in.' Yellow }
 } catch { Say '      Could not check the scanner.' Yellow }
 
+$word = Test-Path 'Registry::HKEY_CLASSES_ROOT\Word.Application'
+$excel = Test-Path 'Registry::HKEY_CLASSES_ROOT\Excel.Application'
 $lo = @("$env:ProgramFiles\LibreOffice\program\soffice.exe", "${env:ProgramFiles(x86)}\LibreOffice\program\soffice.exe") | Where-Object { Test-Path $_ }
-if ($lo) { Say '      LibreOffice found: Word and Excel files will show in the app.' Green }
-else { Say '      LibreOffice not installed: Word and Excel files will need "Open file". (Optional: install LibreOffice from libreoffice.org)' Yellow }
+if ($word -or $excel) {
+    Say '      MS Office found: Word and Excel files will show and print inside the app.' Green
+    Say '      Open Word and Excel once on EACH account (vipin and kannanstores) and finish any' Yellow
+    Say '      licence, sign-in or "first things first" screens. Otherwise the app cannot use Office.' Yellow
+} elseif ($lo) {
+    Say '      LibreOffice found: Word and Excel files will show in the app.' Green
+} else {
+    Say '      Neither MS Office nor LibreOffice found: Word and Excel files will need "Open file".' Yellow
+}
 
 Say ''
 Say '====================================================='
