@@ -13,8 +13,11 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AssemblyName>ShopDesk</AssemblyName>
     <RootNamespace>ShopDesk</RootNamespace>
-    <Version>1.1.1</Version>
-    <Product>ShopDesk</Product>
+    <Version>1.2.0</Version>
+    <Product>Kannan Stores Print Desk App</Product>
+    <AssemblyTitle>Kannan Stores Print Desk App</AssemblyTitle>
+    <Description>Kannan Stores Print Desk App</Description>
+    <Company>Kannan Stores</Company>
     <NoWarn>CA1416;CS8632</NoWarn>
   </PropertyGroup>
   <ItemGroup>

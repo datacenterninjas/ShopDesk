@@ -34,7 +34,7 @@ namespace ShopDesk
             catch (Exception ex)
             {
                 Log.Error("Startup", ex);
-                MessageBox.Show("ShopDesk തുടങ്ങാൻ കഴിഞ്ഞില്ല.\n\n" + ex.Message, "ShopDesk", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(AppInfo.Name + " തുടങ്ങാൻ കഴിഞ്ഞില്ല.\n\n" + ex.Message, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
                 return;
             }

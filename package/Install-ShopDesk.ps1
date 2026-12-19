@@ -1,6 +1,6 @@
 <#
 =====================================================
-  ShopDesk installer  (Windows 10, 64-bit)
+  Kannan Stores Print Desk App - installer  (Windows 10, 64-bit)
 
   Run once from the vipin (administrator) account:
     1. Unzip ShopDesk to Downloads (keep the folder as it is)
@@ -30,7 +30,14 @@ $ProgressPreference = 'SilentlyContinue'
 $AppDir   = Join-Path $env:ProgramFiles 'ShopDesk'
 $DataDir  = Join-Path $env:ProgramData 'ShopDesk'
 $StartDir = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
+$AppName  = 'Kannan Stores Print Desk App'
 $Shortcuts = @(
+    (Join-Path $StartDir "$AppName.lnk"),
+    (Join-Path $env:PUBLIC "Desktop\$AppName.lnk"),
+    (Join-Path $StartDir "StartUp\$AppName.lnk")
+)
+# Shortcut names used by version 1.0 and 1.1
+$OldShortcuts = @(
     (Join-Path $StartDir 'ShopDesk.lnk'),
     (Join-Path $env:PUBLIC 'Desktop\ShopDesk.lnk'),
     (Join-Path $StartDir 'StartUp\ShopDesk.lnk')
@@ -51,7 +58,7 @@ if (-not [Environment]::Is64BitProcess) {
 }
 
 Say '====================================================='
-Say '  ShopDesk installer'
+Say '  Kannan Stores Print Desk App - installer'
 Say '====================================================='
 
 # Close ShopDesk in every account so its files can be replaced.
@@ -59,7 +66,7 @@ Get-Process -Name ShopDesk -ErrorAction SilentlyContinue | Stop-Process -Force -
 Start-Sleep -Seconds 1
 
 if ($Uninstall) {
-    foreach ($s in $Shortcuts) { Remove-Item $s -Force -ErrorAction SilentlyContinue }
+    foreach ($s in $Shortcuts + $OldShortcuts) { Remove-Item $s -Force -ErrorAction SilentlyContinue }
     Remove-Item $AppDir -Recurse -Force -ErrorAction SilentlyContinue
     foreach ($p in @($BwName, $ColName)) { Remove-Printer -Name $p -ErrorAction SilentlyContinue }
     Say 'ShopDesk removed. Its data is still in C:\ProgramData\ShopDesk (delete it yourself if you want).' Green
@@ -89,13 +96,14 @@ Say '      done' Green
 
 # 3. Shortcuts -----------------------------------------------------------------
 Say '[3/5] Adding Start menu, desktop and startup shortcuts for every account...'
+foreach ($s in $OldShortcuts) { Remove-Item $s -Force -ErrorAction SilentlyContinue }
 $shell = New-Object -ComObject WScript.Shell
 foreach ($s in $Shortcuts) {
     New-Item -ItemType Directory -Path (Split-Path $s) -Force | Out-Null
     $lnk = $shell.CreateShortcut($s)
     $lnk.TargetPath = Join-Path $AppDir 'ShopDesk.exe'
     $lnk.WorkingDirectory = $AppDir
-    $lnk.Description = 'ShopDesk - print, xerox, scan and day book'
+    $lnk.Description = "$AppName - print, xerox, scan and day book"
     $lnk.Save()
 }
 Say '      done' Green
@@ -148,7 +156,8 @@ if ($word -or $excel) {
 
 Say ''
 Say '====================================================='
-Say '  Installed. Open ShopDesk from the desktop icon.'
+Say '  Installed. Open "Kannan Stores Print Desk App"'
+Say '  from the desktop icon.'
 Say '  It also starts by itself when anyone signs in.'
 Say ''
 Say '  First time:'

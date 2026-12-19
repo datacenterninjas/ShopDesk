@@ -1,4 +1,4 @@
-ShopDesk 1.1  -  print shop app for the Epson L3250 shop laptop
+Kannan Stores Print Desk App 1.2  (ShopDesk)  -  for the Epson L3250 shop laptop
 ================================================================
 
 WHAT'S IN THIS FOLDER
@@ -13,7 +13,8 @@ INSTALL (on the shop laptop, signed in as vipin)
      Downloads\ShopDesk\Install-ShopDesk.ps1
   2. Right-click Start > Windows PowerShell (Admin) and run:
        powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\ShopDesk\Install-ShopDesk.ps1"
-  3. Sign out, sign in as kannanstores. ShopDesk opens by itself.
+  3. Sign out, sign in as kannanstores. "Kannan Stores Print Desk App"
+     opens by itself (desktop and Start menu shortcuts have that name).
 
   The app must live in C:\Program Files: after the lockdown script,
   the shop account can't run programs from anywhere else. The installer

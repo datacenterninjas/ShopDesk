@@ -7,6 +7,12 @@ using Microsoft.Data.Sqlite;
 
 namespace ShopDesk.Core
 {
+    public static class AppInfo
+    {
+        /// <summary>The name people see: window title, top bar, shortcuts.</summary>
+        public const string Name = "Kannan Stores Print Desk App";
+    }
+
     /// <summary>Where everything lives on disk.</summary>
     public static class Paths
     {
@@ -249,7 +255,7 @@ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
             ["scan.dpi"] = "200",
             ["sync.url"] = "",
             ["help.phone"] = "",
-            ["shop.name"] = "ShopDesk",
+            ["shop.name"] = AppInfo.Name,
         };
 
         private static readonly object Gate = new object();

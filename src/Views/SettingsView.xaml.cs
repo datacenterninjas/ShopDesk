@@ -46,7 +46,7 @@ namespace ShopDesk.Views
             PrinterColor.ItemsSource = printers;
             PrinterBw.SelectedItem = Printers.For(false);
             PrinterColor.SelectedItem = Printers.For(true);
-            AboutText.Text = $"ShopDesk {typeof(App).Assembly.GetName().Version?.ToString(3)} · ഡാറ്റ: {Paths.DataRoot} · അക്കൗണ്ട്: {Paths.User}";
+            AboutText.Text = $"{AppInfo.Name} {typeof(App).Assembly.GetName().Version?.ToString(3)} · ഡാറ്റ: {Paths.DataRoot} · അക്കൗണ്ട്: {Paths.User}";
             SavedText.Text = "";
         }
 
@@ -74,7 +74,7 @@ namespace ShopDesk.Views
             Settings.Set("quick.items", QuickItems.Text.Replace("\r", "").Trim());
             Settings.Set("upload.presets", UploadPresets.Text.Replace("\r", "").Trim());
             Settings.Set("duplex.reverse", DuplexReverse.IsChecked == true ? "1" : "0");
-            Settings.Set("shop.name", string.IsNullOrWhiteSpace(ShopNameBox.Text) ? "ShopDesk" : ShopNameBox.Text.Trim());
+            Settings.Set("shop.name", string.IsNullOrWhiteSpace(ShopNameBox.Text) ? AppInfo.Name : ShopNameBox.Text.Trim());
             Settings.Set("help.phone", HelpPhone.Text.Trim());
             Settings.Set("sync.url", SyncUrl.Text.Trim());
             if (PrinterBw.SelectedItem is string bw) Settings.Set("printer.bw", bw);
@@ -122,7 +122,7 @@ namespace ShopDesk.Views
                 using var big = new D.Font("Arial", 220, D.FontStyle.Bold);
                 using var small = new D.Font("Arial", 28);
                 g.DrawString(n.ToString(), big, D.Brushes.Black, 380, 500);
-                g.DrawString("TOP ↑   page " + n + "   (ShopDesk two-sided test)", small, D.Brushes.Black, 120, 80);
+                g.DrawString("TOP ↑   page " + n + "   (Kannan Stores two-sided test)", small, D.Brushes.Black, 120, 80);
                 return b;
             };
             var backs = new List<int> { 2, 4 };

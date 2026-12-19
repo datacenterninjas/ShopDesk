@@ -32,6 +32,10 @@ namespace ShopDesk
         {
             Current = this;
             InitializeComponent();
+            // Older versions saved "ShopDesk" as the shop name; show the shop's own name instead.
+            var saved = Settings.Get("shop.name");
+            if (string.IsNullOrWhiteSpace(saved) || saved == "ShopDesk") Settings.Set("shop.name", AppInfo.Name);
+            Title = AppInfo.Name;
             ShopName.Text = Settings.Get("shop.name");
 
             _print = new PrintView();

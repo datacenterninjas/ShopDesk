@@ -174,7 +174,7 @@ namespace ShopDesk.Views
             var digits = new string((Settings.Get("help.phone") ?? "").Where(char.IsDigit).ToArray());
             if (digits.Length == 10) digits = "91" + digits;
             if (digits.Length < 10) return;
-            Ui.OpenFile("https://wa.me/" + digits + "?text=" + Uri.EscapeDataString("ShopDesk: കടയിൽ ഒരു പ്രശ്നം ഉണ്ട്."));
+            Ui.OpenFile("https://wa.me/" + digits + "?text=" + Uri.EscapeDataString(AppInfo.Name + ": കടയിൽ ഒരു പ്രശ്നം ഉണ്ട്."));
         }
 
         // ---------------------------------------------------------------- light pattern cards

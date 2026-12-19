@@ -1,4 +1,4 @@
-# ShopDesk
+# ShopDesk — Kannan Stores Print Desk App
 
 A Windows app for a small print and photocopy shop, built for an Epson L3250 on a Windows 10 laptop. The screens are in Malayalam.
 
