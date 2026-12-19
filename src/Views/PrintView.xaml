@@ -3,9 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="350"/>
-      <ColumnDefinition Width="*"/>
-      <ColumnDefinition Width="340"/>
+      <ColumnDefinition Width="290"/>
+      <ColumnDefinition Width="*" MinWidth="360"/>
+      <ColumnDefinition Width="290"/>
     </Grid.ColumnDefinitions>
 
     <!-- File list -->
@@ -52,22 +52,20 @@
     <!-- Preview -->
     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0">
       <DockPanel>
-        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10,16,4">
+          <StackPanel>
+            <TextBlock x:Name="DocTitle" Style="{StaticResource H2}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക"/>
+            <TextBlock x:Name="DocMeta" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+            <WrapPanel Margin="-8,2,0,0">
               <Button x:Name="OpenBtn" Style="{StaticResource LinkBtn}" Content="ഫയൽ തുറക്കുക" Click="Open_Click" IsEnabled="False"/>
               <Button x:Name="FolderBtn" Style="{StaticResource LinkBtn}" Content="ഫോൾഡർ" Click="Folder_Click" IsEnabled="False"/>
               <Button x:Name="UploadBtn" Style="{StaticResource LinkBtn}" Content="അപ്‌ലോഡ് സൈസ്" Click="Upload_Click" IsEnabled="False"/>
-            </StackPanel>
-            <StackPanel>
-              <TextBlock x:Name="DocTitle" Style="{StaticResource H2}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക"/>
-              <TextBlock x:Name="DocMeta" Style="{StaticResource Small}"/>
-            </StackPanel>
-          </DockPanel>
+            </WrapPanel>
+          </StackPanel>
         </Border>
         <Grid>
           <ScrollViewer x:Name="PreviewScroll" VerticalScrollBarVisibility="Auto" Background="#ECEAE4">
-            <StackPanel x:Name="PagesPanel" Margin="24"/>
+            <StackPanel x:Name="PagesPanel" Margin="16"/>
           </ScrollViewer>
           <StackPanel x:Name="PreviewMsg" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520" Margin="20">
             <TextBlock x:Name="PreviewMsgText" FontSize="19" TextAlignment="Center" Foreground="{StaticResource Muted}"
