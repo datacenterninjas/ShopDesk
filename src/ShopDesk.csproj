@@ -13,13 +13,18 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AssemblyName>ShopDesk</AssemblyName>
     <RootNamespace>ShopDesk</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Product>Kannan Stores Print Desk App</Product>
     <AssemblyTitle>Kannan Stores Print Desk App</AssemblyTitle>
     <Description>Kannan Stores Print Desk App</Description>
     <Company>Kannan Stores</Company>
     <NoWarn>CA1416;CS8632</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\logo.png" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
   </ItemGroup>
